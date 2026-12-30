@@ -1,0 +1,9 @@
+src/**/bin/
+src/**/obj/
+src/NuGet.Config
+ref/
+release/
+.vs/
+*.user
+Thumbs.db
+.DS_Store

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>ModernCursorStudio</AssemblyName>
+    <RootNamespace>ModernCursorStudio</RootNamespace>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Version>2.0.0</Version>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
+    <Authors>sunqfuu</Authors>
+    <Product>Modern Cursor Studio</Product>
+    <Description>Modern Windows 10/11 cursor studio with 6 design collections, 210+ animated multi-DPI packs, live playground, custom color generator, and 6 languages.</Description>
+    <RepositoryUrl>https://github.com/sunqfuu/Windows-10-11-Modern-Cursor</RepositoryUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <ProjectReference Include="..\CursorCore\CursorCore.csproj" />
+  </ItemGroup>
+</Project>

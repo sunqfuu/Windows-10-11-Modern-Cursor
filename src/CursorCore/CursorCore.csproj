@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Version>2.0.0</Version>
+    <Authors>sunqfuu</Authors>
+    <Product>Windows 10/11 Modern Cursor Studio</Product>
+    <Description>Core binary .CUR/.ANI codec, procedural cursor generator, and instant Windows cursor applier.</Description>
+    <RepositoryUrl>https://github.com/sunqfuu/Windows-10-11-Modern-Cursor</RepositoryUrl>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>2.0.0</Version>
+    <Authors>sunqfuu</Authors>
+    <Product>Windows 10/11 Modern Cursor Generator</Product>
+    <Description>CLI batch generator for Bubbly, Pastel, Neon Cyber, Glass Frosted, and Sharp Minimal Windows cursor packs.</Description>
+    <RepositoryUrl>https://github.com/sunqfuu/Windows-10-11-Modern-Cursor</RepositoryUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CursorCore\CursorCore.csproj" />
+  </ItemGroup>
+</Project>
