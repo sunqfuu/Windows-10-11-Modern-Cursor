@@ -2,6 +2,15 @@
 
 All notable changes to **Windows 10/11 Modern Cursor & Cursor Studio** will be documented in this file.
 
+## [2.0.1] — Live Cursor Scaling Fix & Custom Pack Management
+
+### Fixed
+- **Windows Cursor Scale (32 / 48 / 64 px):** Fixed an issue where selecting 48px or 64px only applied the default 32px size. `WindowsCursorApplier` now synchronizes both `HKCU\Control Panel\Cursors\CursorBaseSize` and `HKCU\Software\Microsoft\Accessibility\CursorSize`, and invokes Win32 `SPI_SETCURSORSIZE (0x2029)` + `SPI_SETCURSORS (0x0057)` so cursor scaling applies live immediately and persists when applying new packs.
+
+### Added
+- **Delete Custom-Generated Cursor Packs:** Added inline `×` delete buttons on custom color swatches and a header **🗑 Delete** button when a custom pack is selected, with confirmation dialog, automatic favorites cleanup, built-in pack protection, and full 6-language localization.
+- **Active Scale Indicator:** Highlighted the currently active Windows cursor scale button (`32` / `48` / `64 px`) in the sidebar.
+
 ## [2.0.0] — Major Studio & Multi-Style Expansion
 
 ### Added

@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sunqfuu/Windows-10-11-Modern-Cursor/releases"><img src="https://img.shields.io/badge/Release-v2.0.0-7C5CFF?style=for-the-badge" alt="Release v2.0.0"></a>
+  <a href="https://github.com/sunqfuu/Windows-10-11-Modern-Cursor/releases"><img src="https://img.shields.io/badge/Release-v2.0.1-7C5CFF?style=for-the-badge" alt="Release v2.0.1"></a>
   <img src="https://img.shields.io/badge/Packs-210%2B-10B981?style=for-the-badge" alt="210+ Packs">
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D4?style=for-the-badge" alt="Windows 10/11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge" alt="MIT License"></a>
@@ -43,7 +43,7 @@
 ## 🚀 Quick Start
 
 ### Option 1: Modern Cursor Studio (Recommended)
-1. Download the latest **`ModernCursorStudio-v2.0.0-win-x64.zip`** from the [Releases](https://github.com/sunqfuu/Windows-10-11-Modern-Cursor/releases) page (or clone this repo).
+1. Download the latest **`ModernCursorStudio-v2.0.1-win-x64.zip`** from the [Releases](https://github.com/sunqfuu/Windows-10-11-Modern-Cursor/releases) page (or clone this repo).
 2. Extract anywhere and run **`ModernCursorStudio.exe`** (or **`Launch Cursor Studio.bat`** when building from source).
 3. Choose your collection, theme, size, and color — hover cards or open **Interactive Playground** to test live.
 4. Click **✨ Apply to Windows** to switch instantly!

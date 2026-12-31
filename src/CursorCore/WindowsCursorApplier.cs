@@ -7,11 +7,16 @@ namespace CursorCore;
 public static class WindowsCursorApplier
 {
     private const uint SPI_SETCURSORS = 0x0057;
+    private const uint SPI_GETCURSORSIZE = 0x2028;
+    private const uint SPI_SETCURSORSIZE = 0x2029;
     private const uint SPIF_UPDATEINIFILE = 0x01;
     private const uint SPIF_SENDCHANGE = 0x02;
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool SystemParametersInfo(uint uiAction, uint uiParam, IntPtr pvParam, uint fWinIni);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SystemParametersInfo(uint uiAction, uint uiParam, out uint pvParam, uint fWinIni);
 
     private static readonly string ActiveStoreRoot = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -27,20 +32,35 @@ public static class WindowsCursorApplier
 
     public static int GetCursorBaseSize()
     {
+        // Prefer live OS cursor size via SPI_GETCURSORSIZE (0x2028), fallback to Registry
+        if (SystemParametersInfo(SPI_GETCURSORSIZE, 0, out uint liveSize, 0) && liveSize >= 32 && liveSize <= 256)
+            return (int)liveSize;
+
         using var key = Registry.CurrentUser.OpenSubKey(@"Control Panel\Cursors", writable: false);
-        if (key?.GetValue("CursorBaseSize") is int sz && sz >= 32 && sz <= 96)
+        if (key?.GetValue("CursorBaseSize") is int sz && sz >= 32 && sz <= 256)
             return sz;
         return 32;
     }
 
     public static void SetCursorBaseSize(int sizePx)
     {
-        sizePx = Math.Clamp(sizePx, 32, 96);
-        using var key = Registry.CurrentUser.OpenSubKey(@"Control Panel\Cursors", writable: true);
-        if (key != null)
+        sizePx = Math.Clamp(sizePx, 32, 256);
+
+        // 1. Update HKCU\Control Panel\Cursors\CursorBaseSize
+        using (var cursorsKey = Registry.CurrentUser.CreateSubKey(@"Control Panel\Cursors"))
         {
-            key.SetValue("CursorBaseSize", sizePx, RegistryValueKind.DWord);
+            cursorsKey.SetValue("CursorBaseSize", sizePx, RegistryValueKind.DWord);
         }
+
+        // 2. Keep Windows 10/11 Accessibility Settings slider in sync (step 1 = 32px, 2 = 48px, 3 = 64px, ...)
+        int accessStep = Math.Max(1, 1 + (sizePx - 32) / 16);
+        using (var accessKey = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Accessibility"))
+        {
+            accessKey.SetValue("CursorSize", accessStep, RegistryValueKind.DWord);
+        }
+
+        // 3. Apply live size via Win32 SPI_SETCURSORSIZE (0x2029) and reload system cursors!
+        SystemParametersInfo(SPI_SETCURSORSIZE, 0, (IntPtr)sizePx, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
         RefreshSystemCursors();
     }
 
@@ -48,8 +68,9 @@ public static class WindowsCursorApplier
     /// Copies the pack's cursors to a permanent per-user folder under %LOCALAPPDATA%,
     /// writes HKCU\Control Panel\Cursors and Schemes, and immediately reloads system cursors.
     /// </summary>
-    public static string ApplyPack(CursorPack pack, bool useAltPrecision = false)
+    public static string ApplyPack(CursorPack pack, bool useAltPrecision = false, int? cursorBaseSize = null)
     {
+        int targetSize = cursorBaseSize ?? GetCursorBaseSize();
         string safeFolder = SanitizeFolderName(pack.SchemeName);
         string destDir = Path.Combine(ActiveStoreRoot, safeFolder);
         Directory.CreateDirectory(destDir);
@@ -97,6 +118,8 @@ public static class WindowsCursorApplier
         }
 
         RefreshSystemCursors();
+        // Re-apply desired cursor scale via SPI_SETCURSORSIZE (0x2029) so Windows renders at the selected size (32/48/64px)
+        SetCursorBaseSize(targetSize);
         return destDir;
     }
 
@@ -126,15 +149,23 @@ public static class WindowsCursorApplier
             ["Pin"]         = @"%SystemRoot%\cursors\aero_pin.cur",
         };
 
-        using var cursorsKey = Registry.CurrentUser.CreateSubKey(@"Control Panel\Cursors");
-        cursorsKey.SetValue("", "Windows Default", RegistryValueKind.String);
-        cursorsKey.SetValue("Scheme Source", 2, RegistryValueKind.DWord);
-        cursorsKey.SetValue("CursorBaseSize", 32, RegistryValueKind.DWord);
-        foreach (var (regKey, path) in defaultMap)
+        using (var cursorsKey = Registry.CurrentUser.CreateSubKey(@"Control Panel\Cursors"))
         {
-            cursorsKey.SetValue(regKey, path, RegistryValueKind.ExpandString);
+            cursorsKey.SetValue("", "Windows Default", RegistryValueKind.String);
+            cursorsKey.SetValue("Scheme Source", 2, RegistryValueKind.DWord);
+            cursorsKey.SetValue("CursorBaseSize", 32, RegistryValueKind.DWord);
+            foreach (var (regKey, path) in defaultMap)
+            {
+                cursorsKey.SetValue(regKey, path, RegistryValueKind.ExpandString);
+            }
         }
 
+        using (var accessKey = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Accessibility"))
+        {
+            accessKey.SetValue("CursorSize", 1, RegistryValueKind.DWord);
+        }
+
+        SystemParametersInfo(SPI_SETCURSORSIZE, 0, (IntPtr)32, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
         RefreshSystemCursors();
     }
 

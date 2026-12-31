@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     private CursorPack? _selectedPack;
     private string? _selectedColorFolder;
     private CursorRole _inspectedRole = CursorRole.Pointer;
+    private int _selectedScalePx = 32;
     private bool _isInitializing = true;
     private readonly Random _rng = new();
 
@@ -141,6 +142,8 @@ public partial class MainWindow : Window
 
         BtnRandom.Content = LocalizationManager.T("btn_random");
         BtnRandom.ToolTip = LocalizationManager.T("btn_random_tip");
+        BtnDeleteCustom.Content = LocalizationManager.T("btn_delete_custom");
+        BtnDeleteCustom.ToolTip = LocalizationManager.T("btn_delete_custom_tip");
         BtnResetDefault.Content = LocalizationManager.T("btn_reset");
         BtnApply.Content = LocalizationManager.T("btn_apply");
 
@@ -185,8 +188,28 @@ public partial class MainWindow : Window
     private void RefreshSystemStatus()
     {
         TxtActiveScheme.Text = WindowsCursorApplier.GetCurrentActiveSchemeName();
-        int sz = WindowsCursorApplier.GetCursorBaseSize();
-        TxtScaleValue.Text = $"{sz} px";
+        _selectedScalePx = WindowsCursorApplier.GetCursorBaseSize();
+        TxtScaleValue.Text = $"{_selectedScalePx} px";
+        UpdateScaleButtonHighlights();
+    }
+
+    private void UpdateScaleButtonHighlights()
+    {
+        var accent = _selectedPack != null
+            ? new SolidColorBrush(_selectedPack.SwatchPrimary)
+            : new SolidColorBrush(Color.FromRgb(0x7C, 0x5C, 0xFF));
+        var normalBg = new SolidColorBrush(Color.FromRgb(0x20, 0x25, 0x33));
+        var activeBg = new SolidColorBrush(Color.FromRgb(0x2C, 0x33, 0x4A));
+        var normalBorder = (Brush)FindResource("BorderSubtleBrush");
+
+        foreach (var (btn, size) in new[] { (BtnScale32, 32), (BtnScale48, 48), (BtnScale64, 64) })
+        {
+            bool active = _selectedScalePx == size;
+            btn.Background = active ? activeBg : normalBg;
+            btn.BorderBrush = active ? accent : normalBorder;
+            btn.BorderThickness = new Thickness(active ? 1.5 : 1);
+            btn.FontWeight = active ? FontWeights.Bold : FontWeights.Medium;
+        }
     }
 
     private string CurrentMode => RbModeDark.IsChecked == true ? "Dark" : "Light";
@@ -482,12 +505,38 @@ public partial class MainWindow : Window
         sp.Children.Add(dot);
         sp.Children.Add(label);
 
+        if (pack.IsCustom)
+        {
+            var delBtn = new Button
+            {
+                Content = "×",
+                ToolTip = LocalizationManager.T("btn_delete_custom_tip"),
+                FontSize = 12,
+                FontWeight = FontWeights.Bold,
+                Foreground = new SolidColorBrush(Color.FromRgb(0xFD, 0xA4, 0xAF)),
+                Background = new SolidColorBrush(Color.FromRgb(0x3B, 0x1D, 0x26)),
+                BorderBrush = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Padding = new Thickness(5, 0, 5, 1),
+                Margin = new Thickness(7, 0, 0, 0),
+                Cursor = Cursors.Hand,
+                VerticalAlignment = VerticalAlignment.Center,
+                Template = CreateRoundedButtonTemplate(5, HorizontalAlignment.Center)
+            };
+            delBtn.Click += (s, args) =>
+            {
+                args.Handled = true;
+                ConfirmAndDeleteCustomPack(pack);
+            };
+            sp.Children.Add(delBtn);
+        }
+
         var btn = new Button
         {
             Content = sp,
             Tag = pack,
             Margin = new Thickness(0, 0, 5, 5),
-            Padding = new Thickness(8, 5, 10, 5),
+            Padding = new Thickness(8, 5, pack.IsCustom ? 6 : 10, 5),
             Cursor = Cursors.Hand,
             Background = isSelected ? new SolidColorBrush(Color.FromRgb(0x28, 0x2E, 0x42)) : new SolidColorBrush(Color.FromRgb(0x19, 0x1D, 0x29)),
             BorderBrush = isSelected ? new SolidColorBrush(pack.SwatchPrimary) : (Brush)FindResource("BorderSubtleBrush"),
@@ -532,7 +581,9 @@ public partial class MainWindow : Window
         SelectedAccentDot.Fill = accentGrad;
         BtnApply.Background = accentGrad;
         BrandBadge.Background = accentGrad;
+        BtnDeleteCustom.Visibility = pack.IsCustom ? Visibility.Visible : Visibility.Collapsed;
         UpdateFavoriteButtonState();
+        UpdateScaleButtonHighlights();
 
         ChkAltPrecision.IsEnabled = !string.IsNullOrEmpty(pack.AltPrecisionPath);
         if (!ChkAltPrecision.IsEnabled)
@@ -847,13 +898,52 @@ public partial class MainWindow : Window
         }
     }
 
+    private void BtnDeleteCustom_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedPack == null || !_selectedPack.IsCustom) return;
+        ConfirmAndDeleteCustomPack(_selectedPack);
+    }
+
+    private void ConfirmAndDeleteCustomPack(CursorPack pack)
+    {
+        if (!pack.IsCustom) return;
+
+        var res = MessageBox.Show(
+            this,
+            LocalizationManager.T("confirm_delete_msg", pack.SchemeName),
+            LocalizationManager.T("confirm_delete_title"),
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+
+        if (res != MessageBoxResult.Yes) return;
+
+        try
+        {
+            CursorPackCatalog.DeleteCustomPack(pack);
+            _settings.FavoritePackIds.Remove(pack.Id);
+            if (_selectedColorFolder == pack.ColorFolder)
+                _selectedColorFolder = null;
+
+            RefreshCatalog();
+            RebuildFavoritesPanel();
+            RebuildFamilyButtons();
+            RebuildColorSwatchesAndSelect();
+            SaveCurrentSettings();
+            ShowToast(LocalizationManager.T("toast_deleted", pack.SchemeName), isError: false);
+        }
+        catch (Exception ex)
+        {
+            ShowToast(LocalizationManager.T("toast_error", ex.Message), isError: true);
+        }
+    }
+
     private void BtnApply_Click(object sender, RoutedEventArgs e)
     {
         if (_selectedPack == null) return;
         try
         {
             bool useAlt = ChkAltPrecision.IsChecked == true;
-            WindowsCursorApplier.ApplyPack(_selectedPack, useAlt);
+            WindowsCursorApplier.ApplyPack(_selectedPack, useAlt, _selectedScalePx);
             RefreshSystemStatus();
             ShowToast(LocalizationManager.T("toast_applied", _selectedPack.SchemeName), isError: false);
         }
@@ -883,6 +973,7 @@ public partial class MainWindow : Window
         {
             try
             {
+                _selectedScalePx = sizePx;
                 WindowsCursorApplier.SetCursorBaseSize(sizePx);
                 RefreshSystemStatus();
                 ShowToast(LocalizationManager.T("toast_scale", sizePx), isError: false);

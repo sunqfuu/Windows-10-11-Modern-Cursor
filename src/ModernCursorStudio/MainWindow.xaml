@@ -197,12 +197,17 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <Ellipse x:Name="SelectedAccentDot" Grid.Column="0" Width="13" Height="13" Margin="0,0,10,0" Fill="#7C5CFF" VerticalAlignment="Center" />
                             <TextBlock x:Name="TxtSelectedTitle" Grid.Column="1" Text="Bubbly (Ref) Light Regular — Purple"
                                        FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                             <Button x:Name="BtnFavorite" Grid.Column="2" Content="☆" Style="{StaticResource SecondaryButtonStyle}"
                                     Padding="8,3" Margin="8,0,0,0" FontSize="14" Click="BtnFavorite_Click" VerticalAlignment="Center" />
+                            <Button x:Name="BtnDeleteCustom" Grid.Column="3" Content="🗑 Sil" Style="{StaticResource SecondaryButtonStyle}"
+                                    Background="#2B171D" BorderBrush="#9F1239" Foreground="#FDA4AF"
+                                    Padding="9,4" Margin="6,0,0,0" FontSize="11.5" Visibility="Collapsed"
+                                    Click="BtnDeleteCustom_Click" VerticalAlignment="Center" />
                         </Grid>
                         <TextBlock x:Name="TxtSelectedSubtitle" Text="17 imleç · Multi-DPI (32/48/64/96 px) · 24 kare animasyon"
                                    FontSize="12.2" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />

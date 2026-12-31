@@ -49,6 +49,8 @@ public sealed record CursorPack(
     IReadOnlyDictionary<CursorRole, string> Files
 )
 {
+    public bool IsCustom => ColorFolder.StartsWith("99_", StringComparison.OrdinalIgnoreCase);
+
     public string GetFileForRole(CursorRole role, bool useAltPrecision = false)
     {
         if (role == CursorRole.Precision && useAltPrecision && !string.IsNullOrEmpty(AltPrecisionPath) && File.Exists(AltPrecisionPath))
@@ -128,6 +130,18 @@ public static class CursorPackCatalog
         }
 
         return packs;
+    }
+
+    public static bool DeleteCustomPack(CursorPack pack)
+    {
+        if (!pack.IsCustom)
+            throw new InvalidOperationException("Only custom-generated cursor packs can be deleted.");
+
+        if (string.IsNullOrWhiteSpace(pack.AniDir) || !Directory.Exists(pack.AniDir))
+            return false;
+
+        Directory.Delete(pack.AniDir, recursive: true);
+        return true;
     }
 
     private static void ScanFamilyRoot(string familyRoot, string familyName, List<CursorPack> output)

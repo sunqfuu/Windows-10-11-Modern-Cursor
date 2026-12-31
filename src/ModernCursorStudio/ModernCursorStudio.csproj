@@ -8,9 +8,9 @@
     <AssemblyName>ModernCursorStudio</AssemblyName>
     <RootNamespace>ModernCursorStudio</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>2.0.0</Version>
-    <AssemblyVersion>2.0.0.0</AssemblyVersion>
-    <FileVersion>2.0.0.0</FileVersion>
+    <Version>2.0.1</Version>
+    <AssemblyVersion>2.0.1.0</AssemblyVersion>
+    <FileVersion>2.0.1.0</FileVersion>
     <Authors>sunqfuu</Authors>
     <Product>Modern Cursor Studio</Product>
     <Description>Modern Windows 10/11 cursor studio with 6 design collections, 210+ animated multi-DPI packs, live playground, custom color generator, and 6 languages.</Description>
